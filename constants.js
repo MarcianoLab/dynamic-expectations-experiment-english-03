@@ -24,7 +24,7 @@ var PREPARED_GAME_LIST = [
     Trajectory_late_valley,
 ];
 
-var HEBREW = true;
+var HEBREW = false;
 var ENABLE_GAME_SOUNDS = false;
 
 var chances_text_glow_enabled = window.chances_text_glow_enabled || false;
@@ -38,12 +38,12 @@ var extended_satisfaction_scale_enabled = window.extended_satisfaction_scale_ena
 var final_chance_animation_duration_ms = window.final_chance_animation_duration_ms || 1500;
 
 // Set any of these flags to true to enable the corresponding feature.
-const SIGNED_SATISFACTION_SCALE_ENABLED = false;
-const ALLOWANCE_ENABLED = false;
+const SIGNED_SATISFACTION_SCALE_ENABLED = true;
+const ALLOWANCE_ENABLED = true;
 const STARTING_ALLOWANCE = 10;
 const WIN_POINTS = 2;
 const LOSS_POINTS = 1; // Deducted after a loss.
-const GOLDEN_QUESTIONS_ENABLED = false;
+const GOLDEN_QUESTIONS_ENABLED = true;
 const GOLDEN_QUESTION_COUNT = 3;
 const GOLDEN_CORRECT_POINTS = 5;
 const GOLDEN_INCORRECT_POINTS = 0; // Deducted after an incorrect answer.
