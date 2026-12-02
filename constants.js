@@ -78,7 +78,7 @@ const GOLDEN_QUESTIONS = [
 
 var UI_TEXT = {
     en: {
-        rollDice: "Roll Dice",
+        rollDice: "Roll Die",
         currentWinningChance: "Current winning<br>chance",
         preStart: "Pre-start",
         youWon: "You Won!",
