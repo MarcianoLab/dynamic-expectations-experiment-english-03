@@ -1033,9 +1033,16 @@ var DiceGame = class DiceGame {
             "sliderTrack"
         );
         const thumb = this.createCircle("yellow", "50%", true);
+        let currentSliderValue = this.satisfactionMin + 50;
         const minLabel = this.createLabel(this.TEXT.veryDissatisfied, "0%");
         const maxLabel = this.createLabel(this.TEXT.verySatisfied, "100%");
-        if (SIGNED_SATISFACTION_SCALE_ENABLED) {
+        const valueDisplay = SIGNED_SATISFACTION_SCALE_ENABLED
+            ? this.createGeneralElement("output", ["satisfaction-value"], "satisfaction-value")
+            : null;
+        if (valueDisplay) {
+            valueDisplay.dir = "ltr";
+            valueDisplay.textContent = String(currentSliderValue);
+            sliderContainer.appendChild(valueDisplay);
             sliderContainer.classList.add("signed-satisfaction-scale");
             const minValue = document.createElement("span");
             const maxValue = document.createElement("span");
@@ -1097,8 +1104,6 @@ var DiceGame = class DiceGame {
             }
         }, 4000);
 
-        let currentSliderValue = this.satisfactionMin + 50;
-
         sliderContainer.addEventListener("mousedown", (e) => {
             e.preventDefault();
             thumb.style.transition = "none";
@@ -1118,6 +1123,9 @@ var DiceGame = class DiceGame {
                 const percent = (x / rect.width) * 100;
                 thumb.style.left = `calc(${percent}% - ${thumbWidth / 2}px)`;
                 currentSliderValue = this.satisfactionMin + Math.round(percent);
+                if (valueDisplay) {
+                    valueDisplay.textContent = String(currentSliderValue);
+                }
             };
 
             setThumbPosition(e.clientX);

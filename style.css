@@ -372,6 +372,17 @@ h2 {
     margin-bottom: 42px;
 }
 
+.satisfaction-value {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #111827;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
 .signed-satisfaction-scale .label span {
     display: block;
     text-align: center;
