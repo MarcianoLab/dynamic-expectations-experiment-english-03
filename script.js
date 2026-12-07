@@ -1042,7 +1042,7 @@ var DiceGame = class DiceGame {
         if (valueDisplay) {
             valueDisplay.dir = "ltr";
             valueDisplay.textContent = String(currentSliderValue);
-            sliderContainer.appendChild(valueDisplay);
+            thumb.appendChild(valueDisplay);
             sliderContainer.classList.add("signed-satisfaction-scale");
             const minValue = document.createElement("span");
             const maxValue = document.createElement("span");
@@ -1115,13 +1115,12 @@ var DiceGame = class DiceGame {
             }
 
             const rect = sliderContainer.getBoundingClientRect();
-            const thumbWidth = thumb.offsetWidth;
 
             const setThumbPosition = (clientX) => {
                 let x = clientX - rect.left;
                 x = Math.max(0, Math.min(rect.width, x));
                 const percent = (x / rect.width) * 100;
-                thumb.style.left = `calc(${percent}% - ${thumbWidth / 2}px)`;
+                thumb.style.left = `${percent}%`;
                 currentSliderValue = this.satisfactionMin + Math.round(percent);
                 if (valueDisplay) {
                     valueDisplay.textContent = String(currentSliderValue);
