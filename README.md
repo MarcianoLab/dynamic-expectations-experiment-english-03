@@ -10,6 +10,12 @@ Open `index.html` to preview the standalone experiment. Edit `constants.js` to c
 
 Edit the prompts and scoring in `GOLDEN_QUESTIONS`. The app draws from the bank without repeats until it exhausts the bank, then reshuffles. Each selected game gets one question, including the last game if selected. Practice games carry no point changes or Golden Questions.
 
+## Main-game schedule
+
+Each session schedules 20 games before the first roll. Trajectories 1–6 each appear once as losses. Trajectories 2 and 5 appear in nonadjacent positions among games 1–6. The other 14 trajectories are drawn without replacement from IDs 7–27 and assigned 8 wins and 6 losses before shuffling them with trajectories 1, 3, 4, and 6.
+
+The [trajectory table](https://docs.google.com/document/d/1aMysosG5iGN1G1VKmnYlZkL_g546OzZ_FberD-w4zDo/edit?tab=t.jvwptn1dvnh4) defines rolls 1–5. Roll 6 gives a final total of 21 for wins and 20 for losses. Qualtrics receives each numbered trajectory in the existing `isPredefined` field and as `source` in `games_summary` (for example, `trajectory_2`).
+
 ## Qualtrics
 
 The app sends data through its existing `postMessage([field, value], "*")` interface before sending the final `next` message. Have the Qualtrics listener capture these fields when using the new modes:
