@@ -186,11 +186,17 @@ var DiceGame = class DiceGame {
     }
 
     createMainGameSchedule() {
-        const sampledIds = _.shuffle(TRAJECTORY_ROLLS.map((_, index) => index + 1).slice(6));
+        const sampledGameCount = 14;
+        if (!Number.isInteger(SAMPLED_TRAJECTORY_WIN_COUNT) ||
+            SAMPLED_TRAJECTORY_WIN_COUNT < 0 || SAMPLED_TRAJECTORY_WIN_COUNT > sampledGameCount) {
+            throw new Error(`SAMPLED_TRAJECTORY_WIN_COUNT must be a whole number from 0 to ${sampledGameCount}.`);
+        }
+
+        const sampledIds = _.shuffle(TRAJECTORY_ROLLS.map((_, index) => index + 1).slice(6))
+            .slice(0, sampledGameCount);
         const otherGames = _.shuffle([
             ...[1, 3, 4, 6].map(id => this.createTrajectoryGame(id, false)),
-            ...sampledIds.slice(0, 8).map(id => this.createTrajectoryGame(id, true)),
-            ...sampledIds.slice(8, 14).map(id => this.createTrajectoryGame(id, false)),
+            ...sampledIds.map((id, index) => this.createTrajectoryGame(id, index < SAMPLED_TRAJECTORY_WIN_COUNT)),
         ]);
 
         // Choose uniformly among the nonadjacent pairs of positions in games 1–6.
