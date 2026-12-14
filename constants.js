@@ -1,4 +1,4 @@
-var PRACTICE_GAME = { diceResults: [6, 1, 3, 4, 1, 2] };
+var PRACTICE_GAME = { diceResults: [6, 1, 3, 4, 1, 6] };
 
 // First five rolls from the Dicejack experiment trajectories document, in ID order.
 const TRAJECTORY_ROLLS = [
