@@ -1,7 +1,6 @@
 var DiceGame = class DiceGame {
     constructor() {
         this.NUM_OF_DICE = 6;
-        this.NUM_OF_GAMES = 12;
         this.CURRENT_SUM = 0;
         this.TOTAL_WINS = 0;
         this.GAME_LIST = [];
@@ -176,46 +175,37 @@ var DiceGame = class DiceGame {
         document.documentElement.dir = direction;
     }
 
-    getPreparedGameName(game) {
-        const preparedGameNames = [
-            { game: Trajectory_B_Lose, name: "Trajectory_B_Lose" },
-            { game: Trajectory_A_Lose, name: "Trajectory_A_Lose" },
-            { game: Trajectory_D_Win, name: "Trajectory_D_Win" },
-            { game: Trajectory_C_Win, name: "Trajectory_C_Win" },
-            { game: GAME_5, name: "GAME_5" },
-            { game: Trajectory_B_Win, name: "Trajectory_B_Win" },
-            { game: Trajectory_A_Win, name: "Trajectory_A_Win" },
-            { game: GAME_8, name: "GAME_8" },
-            { game: GAME_9, name: "GAME_9" },
-        ];
-        const preparedGame = preparedGameNames.find(({ game: preparedGameRef }) => preparedGameRef === game);
-        return preparedGame ? preparedGame.name : "Random";
+    createTrajectoryGame(trajectoryId, isWin) {
+        const firstFiveRolls = TRAJECTORY_ROLLS[trajectoryId - 1];
+        const subtotal = firstFiveRolls.reduce((sum, roll) => sum + roll, 0);
+        const finalRoll = (isWin ? 21 : 20) - subtotal;
+        return {
+            diceResults: [...firstFiveRolls, finalRoll],
+            isPredefined: `trajectory_${trajectoryId}`,
+        };
     }
 
-    isRestrictedGamePair(firstGame, secondGame) {
-        if (!firstGame || !secondGame) return false;
+    createMainGameSchedule() {
+        const sampledIds = _.shuffle(TRAJECTORY_ROLLS.map((_, index) => index + 1).slice(6));
+        const otherGames = _.shuffle([
+            ...[1, 3, 4, 6].map(id => this.createTrajectoryGame(id, false)),
+            ...sampledIds.slice(0, 8).map(id => this.createTrajectoryGame(id, true)),
+            ...sampledIds.slice(8, 14).map(id => this.createTrajectoryGame(id, false)),
+        ]);
 
-        const pair = [firstGame.sourceGameName, secondGame.sourceGameName].sort().join("-");
-        return pair === "Trajectory_B_Lose-Trajectory_B_Win" || pair === "Trajectory_A_Lose-Trajectory_A_Win";
-    }
-
-    buildValidGameOrder(remainingGames, orderedGames = []) {
-        if (remainingGames.length === 0) return orderedGames;
-
-        const shuffledOptions = _.shuffle(remainingGames.map((game, index) => ({ game, index })));
-        for (const { game, index } of shuffledOptions) {
-            if (this.isRestrictedGamePair(orderedGames[orderedGames.length - 1], game)) continue;
-
-            const nextRemainingGames = remainingGames.filter((_, remainingIndex) => remainingIndex !== index);
-            const validOrder = this.buildValidGameOrder(nextRemainingGames, [...orderedGames, game]);
-            if (validOrder) return validOrder;
+        // Choose uniformly among the nonadjacent pairs of positions in games 1–6.
+        const earlyPositionPairs = [];
+        for (let first = 0; first < 6; first++) {
+            for (let second = first + 2; second < 6; second++) {
+                earlyPositionPairs.push([first, second]);
+            }
         }
+        const [first, second] = _.shuffle(earlyPositionPairs)[0];
+        const earlyIds = _.shuffle([2, 5]);
+        otherGames.splice(first, 0, this.createTrajectoryGame(earlyIds[0], false));
+        otherGames.splice(second, 0, this.createTrajectoryGame(earlyIds[1], false));
 
-        return null;
-    }
-
-    randomizeGameOrder(gameList) {
-        return this.buildValidGameOrder(gameList) || _.shuffle(gameList);
+        return otherGames.map((game, index) => ({ ...game, id: `game${index + 1}` }));
     }
 
     createGamesSummary() {
@@ -256,34 +246,12 @@ var DiceGame = class DiceGame {
         this.pointsBalance = !isPractice && ALLOWANCE_ENABLED ? STARTING_ALLOWANCE : 0;
         this.goldenPoints = 0;
         if (isPractice) {
-            this.GAME_LIST = [{ ...PRACTICE_GAME, id: "practice", isPredefined: "PRACTICE_GAME", sourceGameName: "PRACTICE_GAME" }];
+            this.GAME_LIST = [{ ...PRACTICE_GAME, id: "practice", isPredefined: "PRACTICE_GAME" }];
             this.CURRENT_GAME = this.GAME_LIST[0];
             return;
         }
 
-        const preparedGames = PREPARED_GAME_LIST.map(game => ({
-            ...game,
-            isPredefined: this.getPreparedGameName(game),
-            sourceGameName: this.getPreparedGameName(game),
-        }));
-
-        let randomGames = [];
-        const numRandomGames = this.NUM_OF_GAMES - preparedGames.length;
-
-        if (numRandomGames > 0) {
-            randomGames = this.createGameArray(numRandomGames, this.NUM_OF_DICE, preparedGames.length).map(game => ({
-                ...game,
-                isPredefined: "Random",
-                sourceGameName: "Random",
-            }));
-        }
-
-        let combinedList = this.randomizeGameOrder([...preparedGames, ...randomGames]);
-
-        this.GAME_LIST = combinedList.map((game, index) => ({
-            ...game,
-            id: `game${index + 1}`
-        }));
+        this.GAME_LIST = this.createMainGameSchedule();
 
         if (GOLDEN_QUESTIONS_ENABLED) {
             this.scheduleGoldenQuestions();
@@ -1166,30 +1134,6 @@ var DiceGame = class DiceGame {
         });
 
         return parent;
-    }
-
-    createGameArray(numOfGames, numOfDice, startId = 0) {
-        const numArray = [];
-        const diceArray = [];
-        for (let i = 0; i < numOfGames; i++) {
-            numArray.push(i);
-        }
-        for (let i = 0; i < numOfDice; i++) {
-            diceArray.push(i);
-        }
-
-        const gamesArray = numArray.map((num) => {
-            const diceResults = diceArray.map((diceNum) => {
-                return Math.floor(Math.random() * 6) + 1;
-            });
-
-            return {
-                id: `game${startId + num + 1}`,
-                diceResults: diceResults,
-            };
-        });
-
-        return gamesArray;
     }
 
     addCurrentScore(diceId, longContainer, visibility = "hidden") {

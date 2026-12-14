@@ -1,27 +1,34 @@
-var Trajectory_B_Lose = { diceResults: [2, 2, 2, 6, 5, 3] };
-var Trajectory_A_Lose = { diceResults: [4, 5, 5, 1, 2, 3] };
-var Trajectory_D_Win = { diceResults: [1, 4, 3, 5, 6, 6] };
-var Trajectory_C_Win = { diceResults: [5, 6, 2, 4, 2, 4] };
-
-var GAME_5 = { diceResults: [3, 4, 5, 1, 3, 6] };
-
-var Trajectory_B_Win = { diceResults: [2, 2, 2, 6, 5, 4] };
-var Trajectory_A_Win = { diceResults: [4, 5, 5, 1, 2, 6] };
-var GAME_8 = { diceResults: [1, 4, 3, 5, 6, 1] };
-var GAME_9 = { diceResults: [5, 6, 2, 4, 2, 1] };
-
 var PRACTICE_GAME = { diceResults: [6, 1, 3, 4, 1, 2] };
 
-var Trajectory_early_hill = { diceResults: [6, 6, 1, 2, 3, 2] };
-var Trajectory_late_hill = { diceResults: [4, 5, 4, 4, 1, 2] };
-var Trajectory_early_valley = { diceResults: [1, 2, 5, 5, 4, 3] };
-var Trajectory_late_valley = { diceResults: [3, 3, 2, 3, 6, 3] };
-
-var PREPARED_GAME_LIST = [
-    Trajectory_early_hill,
-    Trajectory_late_hill,
-    Trajectory_early_valley,
-    Trajectory_late_valley,
+// First five rolls from the Dicejack experiment trajectories document, in ID order.
+const TRAJECTORY_ROLLS = [
+    [6, 3, 3, 3, 2], // 1
+    [4, 5, 5, 1, 2], // 2
+    [5, 4, 3, 4, 1], // 3
+    [1, 4, 4, 4, 4], // 4
+    [3, 2, 2, 6, 4], // 5
+    [4, 2, 2, 3, 6], // 6
+    [4, 5, 3, 3, 4], // 7
+    [3, 2, 3, 4, 3], // 8
+    [4, 5, 3, 2, 3], // 9
+    [3, 2, 3, 5, 4], // 10
+    [1, 4, 6, 5, 1], // 11
+    [3, 4, 3, 4, 3], // 12
+    [5, 4, 1, 1, 6], // 13
+    [3, 4, 3, 6, 1], // 14
+    [5, 2, 2, 4, 4], // 15
+    [2, 5, 3, 4, 3], // 16
+    [4, 4, 2, 2, 5], // 17
+    [5, 5, 4, 3, 2], // 18
+    [2, 2, 4, 6, 5], // 19
+    [5, 5, 2, 1, 2], // 20
+    [2, 2, 3, 4, 4], // 21
+    [5, 6, 2, 4, 1], // 22
+    [1, 2, 5, 5, 5], // 23
+    [5, 5, 4, 3, 1], // 24
+    [2, 2, 3, 4, 6], // 25
+    [2, 2, 4, 6, 3], // 26
+    [5, 5, 2, 1, 4], // 27
 ];
 
 var HEBREW = false;
