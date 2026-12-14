@@ -50,7 +50,7 @@ const ALLOWANCE_ENABLED = true;
 const STARTING_ALLOWANCE = 10;
 const WIN_POINTS = 2;
 const LOSS_POINTS = 1; // Deducted after a loss.
-const GOLDEN_QUESTIONS_ENABLED = true;
+const GOLDEN_QUESTIONS_ENABLED = false;
 const GOLDEN_CORRECT_POINTS = 5;
 const GOLDEN_INCORRECT_POINTS = 0; // Deducted after an incorrect answer.
 
