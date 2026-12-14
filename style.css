@@ -394,14 +394,38 @@ h2 {
     text-align: center;
 }
 
-.golden-question input {
-    width: min(100%, 220px);
-    padding: 12px;
-    border: 1px solid #6b7280;
-    border-radius: 6px;
-    font: inherit;
-    background: #fff;
-    color: #111827;
+.golden-answers {
+    display: grid;
+    gap: 12px;
+    width: min(100%, 480px);
+    min-inline-size: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    text-align: start;
+}
+
+.golden-answers legend {
+    font-weight: 700;
+    padding: 0;
+}
+
+.golden-scope {
+    margin: 8px 0 4px;
+}
+
+.golden-answers label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    cursor: pointer;
+}
+
+.golden-answers input {
+    flex: none;
+    accent-color: #012060;
 }
 
 .golden-question input:focus-visible,

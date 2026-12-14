@@ -51,37 +51,64 @@ const STARTING_ALLOWANCE = 10;
 const WIN_POINTS = 2;
 const LOSS_POINTS = 1; // Deducted after a loss.
 const GOLDEN_QUESTIONS_ENABLED = true;
-const GOLDEN_QUESTION_COUNT = 3;
 const GOLDEN_CORRECT_POINTS = 5;
 const GOLDEN_INCORRECT_POINTS = 0; // Deducted after an incorrect answer.
 
-// Each question is scored against the game that was just completed.
+// Score the five displayed percentages before the final outcome.
+const GOLDEN_YES_NO = { en: ["Yes", "No"], he: ["כן", "לא"] };
+
+function goldenDirectionAnswer(chances) {
+    const directions = chances.slice(1)
+        .map((chance, index) => Math.sign(chance - chances[index]))
+        .filter(direction => direction !== 0);
+    const turn = directions.findIndex(direction => direction !== directions[0]);
+    if (turn === -1 || !directions.slice(turn).every(direction => direction === -directions[0])) {
+        return 3;
+    }
+    return directions[0] === 1 ? 1 : 2;
+}
+
 const GOLDEN_QUESTIONS = [
     {
-        id: "final_sum",
-        en: "What was your final dice total in the game you just played?",
-        he: "מה היה סכום הקוביות הסופי במשחק שזה עתה שיחקת?",
-        answer: game => game.sum,
+        id: "chance_direction",
+        en: "How did your chance of winning change during the recent round?",
+        he: "איך השתנה הסיכוי שלך לזכות במהלך הסיבוב האחרון?",
+        choices: {
+            en: ["It rose and then fell.", "It fell and then rose.", "Neither."],
+            he: ["הוא עלה ואז ירד.", "הוא ירד ואז עלה.", "אף אחת מהתשובות."],
+        },
+        answer: goldenDirectionAnswer,
     },
     {
-        id: "first_roll",
-        en: "What number came up on your first roll in the game you just played?",
-        he: "איזה מספר יצא בהטלה הראשונה במשחק שזה עתה שיחקת?",
-        answer: game => game.diceResults[0],
+        id: "chance_always_vs_55",
+        en: "How did your chance of winning compare with 55% during the round?",
+        he: "איך הסיכוי שלך לזכות במהלך הסיבוב השתווה ל־55%?",
+        choices: {
+            en: ["It was always above 55%.", "It was always below 55%.", "Neither."],
+            he: ["הוא תמיד היה מעל 55%.", "הוא תמיד היה מתחת ל־55%.", "אף אחת מהתשובות."],
+        },
+        answer(chances) {
+            if (chances.every(chance => chance > 55)) return 1;
+            if (chances.every(chance => chance < 55)) return 2;
+            return 3;
+        },
     },
     {
-        id: "last_roll",
-        en: "What number came up on your last roll in the game you just played?",
-        he: "איזה מספר יצא בהטלה האחרונה במשחק שזה עתה שיחקת?",
-        answer: game => game.diceResults.at(-1),
-    },
-    {
-        id: "six_count",
-        en: "How many times did you roll a six in the game you just played?",
-        he: "כמה פעמים יצא המספר שש במשחק שזה עתה שיחקת?",
-        answer: game => game.diceResults.filter(roll => roll === 6).length,
+        id: "chance_ever_above_55",
+        en: "Did your chance of winning ever go above 55%?",
+        he: "האם הסיכוי שלך לזכות היה בשלב כלשהו מעל 55%?",
+        choices: GOLDEN_YES_NO,
+        answer: chances => chances.some(chance => chance > 55) ? 1 : 2,
     },
 ];
+
+const PRACTICE_GOLDEN_QUESTION = {
+    id: "chance_ever_below_55",
+    en: "Did your chance of winning ever go below 55%?",
+    he: "האם הסיכוי שלך לזכות היה בשלב כלשהו מתחת ל־55%?",
+    choices: GOLDEN_YES_NO,
+    answer: chances => chances.some(chance => chance < 55) ? 1 : 2,
+};
 
 var UI_TEXT = {
     en: {
@@ -97,7 +124,7 @@ var UI_TEXT = {
         verySatisfied: "Very satisfied",
         continue: "Continue",
         goldenQuestion: "Golden Question",
-        goldenAnswer: "Your answer",
+        goldenChanceScope: "Use the percentages shown after rolls 1–5.",
         goldenSubmit: "Submit answer",
         goldenCorrect: "Correct!",
         goldenIncorrect: "Incorrect.",
@@ -118,7 +145,7 @@ var UI_TEXT = {
         verySatisfied: "מאוד מרוצה",
         continue: "המשך/י",
         goldenQuestion: "שאלת זהב",
-        goldenAnswer: "התשובה שלך",
+        goldenChanceScope: "התייחסו לאחוזים שהוצגו אחרי הטלות 1–5.",
         goldenSubmit: "שליחת תשובה",
         goldenCorrect: "תשובה נכונה!",
         goldenIncorrect: "תשובה שגויה.",
