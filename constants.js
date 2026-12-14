@@ -32,7 +32,7 @@ const TRAJECTORY_ROLLS = [
 ];
 
 // Wins among the 14 sampled main games. Use a whole number from 0 to 14.
-const SAMPLED_TRAJECTORY_WIN_COUNT = 8;
+const SAMPLED_TRAJECTORY_WIN_COUNT = 9;
 
 var HEBREW = false;
 var ENABLE_GAME_SOUNDS = false;
