@@ -245,39 +245,29 @@ var DiceGame = class DiceGame {
         this.isPractice = isPractice;
         this.pointsBalance = !isPractice && ALLOWANCE_ENABLED ? STARTING_ALLOWANCE : 0;
         this.goldenPoints = 0;
-        if (isPractice) {
-            this.GAME_LIST = [{ ...PRACTICE_GAME, id: "practice", isPredefined: "PRACTICE_GAME" }];
-            this.CURRENT_GAME = this.GAME_LIST[0];
-            return;
-        }
-
-        this.GAME_LIST = this.createMainGameSchedule();
+        this.GAME_LIST = isPractice
+            ? [{ ...PRACTICE_GAME, id: "practice", isPredefined: "PRACTICE_GAME" }]
+            : this.createMainGameSchedule();
 
         if (GOLDEN_QUESTIONS_ENABLED) {
-            this.scheduleGoldenQuestions();
+            if (isPractice) {
+                this.GAME_LIST[0].goldenQuestion = PRACTICE_GOLDEN_QUESTION;
+            } else {
+                this.scheduleGoldenQuestions();
+            }
         }
         this.CURRENT_GAME = this.GAME_LIST[0];
     }
 
     scheduleGoldenQuestions() {
-        if (!Number.isInteger(GOLDEN_QUESTION_COUNT) || GOLDEN_QUESTION_COUNT < 0 ||
-            GOLDEN_QUESTION_COUNT > this.GAME_LIST.length) {
-            throw new Error("GOLDEN_QUESTION_COUNT must be an integer from 0 to the number of main games.");
-        }
-        if (GOLDEN_QUESTION_COUNT > 0 && GOLDEN_QUESTIONS.length === 0) {
-            throw new Error("Add at least one entry to GOLDEN_QUESTIONS.");
-        }
-        const selectedGames = _.shuffle(this.GAME_LIST).slice(0, GOLDEN_QUESTION_COUNT);
-        let remainingQuestions = [];
-        selectedGames.forEach(game => {
-            if (remainingQuestions.length === 0) {
-                remainingQuestions = _.shuffle(GOLDEN_QUESTIONS);
-            }
-            game.goldenQuestion = remainingQuestions.pop();
+        const selectedGames = _.shuffle(this.GAME_LIST).slice(0, GOLDEN_QUESTIONS.length);
+        _.shuffle(GOLDEN_QUESTIONS).forEach((question, index) => {
+            selectedGames[index].goldenQuestion = question;
         });
     }
 
     showDiceScreen() {
+        this.displayedChances = [];
         this.app.innerHTML = "";
         this.app.classList.remove("slider-page");
         document.body.classList.add("body-style");
@@ -770,7 +760,11 @@ var DiceGame = class DiceGame {
 
                 const showChanceResult = () => {
                     void progress.offsetHeight;
-                    progressText.textContent = Math.floor(probability) + "%";
+                    const displayedChance = this.CHANCE_SCALE_ENABLED
+                        ? Math.round(probability)
+                        : Math.floor(probability);
+                    this.displayedChances.push(displayedChance);
+                    progressText.textContent = displayedChance + "%";
                     progressText.style.display = "";
 
                     this.updateProgressBarHeight(progressWrapper, progress, probability);
@@ -907,17 +901,29 @@ var DiceGame = class DiceGame {
         const panel = this.createGeneralElement("form", ["slider-parent", "golden-question"], "golden-question");
         const title = this.createGeneralElement("h2", [], "golden-title");
         title.textContent = this.TEXT.goldenQuestion;
-        const label = document.createElement("label");
-        label.htmlFor = "golden-answer";
-        label.textContent = question[this.HEBREW ? "he" : "en"];
-        const answer = this.createGeneralElement("input", [], "golden-answer");
-        answer.type = "number";
-        answer.step = "1";
-        answer.required = true;
-        answer.placeholder = this.TEXT.goldenAnswer;
+        const language = this.HEBREW ? "he" : "en";
+        const answers = this.createGeneralElement("fieldset", ["golden-answers"], "golden-answers");
+        const prompt = document.createElement("legend");
+        prompt.textContent = question[language];
+        const scope = this.createGeneralElement("p", ["golden-scope"], "golden-scope");
+        scope.textContent = this.TEXT.goldenChanceScope;
+        answers.setAttribute("aria-describedby", scope.id);
+        answers.append(prompt, scope);
+        question.choices[language].forEach((choice, index) => {
+            const letter = (this.HEBREW ? ["א", "ב", "ג"] : ["A", "B", "C"])[index];
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "golden-answer";
+            input.value = String(index + 1);
+            input.required = true;
+            label.append(input, `${letter}. ${choice}`);
+            answers.append(label);
+        });
+
         const submit = this.createButton("golden-submit", ["roll"], this.TEXT.goldenSubmit);
         submit.type = "submit";
-        panel.append(title, label, answer, submit);
+        panel.append(title, answers, submit);
         this.app.append(panel);
         title.tabIndex = -1;
         title.focus();
@@ -925,10 +931,12 @@ var DiceGame = class DiceGame {
 
         panel.addEventListener("submit", event => {
             event.preventDefault();
-            if (game.goldenQuestion || !answer.reportValidity()) return;
-            const response = answer.valueAsNumber;
-            const correct = response === question.answer(game);
-            const points = correct ? GOLDEN_CORRECT_POINTS : (-GOLDEN_INCORRECT_POINTS || 0);
+            const answer = panel.querySelector('input[name="golden-answer"]:checked');
+            if (game.goldenQuestion || !answer) return;
+            const response = Number(answer.value);
+            const correct = response === question.answer(this.displayedChances);
+            const points = this.isPractice ? 0
+                : correct ? GOLDEN_CORRECT_POINTS : (-GOLDEN_INCORRECT_POINTS || 0);
             this.goldenPoints += points;
             this.pointsBalance += points;
             game.goldenQuestion = {
@@ -941,7 +949,10 @@ var DiceGame = class DiceGame {
             this.writeGameField(game, "goldenQuestion", JSON.stringify(game.goldenQuestion));
             const feedback = document.createElement("p");
             feedback.setAttribute("role", "status");
-            feedback.append(correct ? this.TEXT.goldenCorrect : this.TEXT.goldenIncorrect, " ", this.createPointsChange(points));
+            feedback.textContent = correct ? this.TEXT.goldenCorrect : this.TEXT.goldenIncorrect;
+            if (!this.isPractice) {
+                feedback.append(" ", this.createPointsChange(points));
+            }
             const next = this.createButton("golden-next", ["roll"], this.TEXT.continue);
             next.type = "button";
             next.addEventListener("click", () => this.completeGame(), { once: true });
