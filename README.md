@@ -14,7 +14,7 @@ Each main question appears exactly once, and each selected game gets one questio
 
 Each session schedules 20 games before the first roll. Trajectories 1–6 each appear once as losses. Trajectories 2 and 5 appear in nonadjacent positions among games 1–6. The other 14 trajectories are drawn without replacement from IDs 7–27. Set `SAMPLED_TRAJECTORY_WIN_COUNT` in `constants.js` to an integer from 0 to 14. It determines how many of the sampled games end in a win (default 8). The rest end in a loss. The sampled games are shuffled with trajectories 1, 3, 4, and 6.
 
-The [trajectory table](https://docs.google.com/document/d/1aMysosG5iGN1G1VKmnYlZkL_g546OzZ_FberD-w4zDo/edit?tab=t.jvwptn1dvnh4) defines rolls 1–5. Roll 6 gives a final total of 21 for wins and 20 for losses. Qualtrics receives each numbered trajectory in the existing `isPredefined` field and as `source` in `games_summary` (for example, `trajectory_2`).
+The [trajectory table](https://docs.google.com/document/d/1aMysosG5iGN1G1VKmnYlZkL_g546OzZ_FberD-w4zDo/edit?tab=t.jvwptn1dvnh4) defines rolls 1–5. For wins, roll 6 is sampled uniformly from the die faces that give a final total of at least 21. For losses, roll 6 gives a final total of exactly 20. Qualtrics receives each numbered trajectory in the existing `isPredefined` field and as `source` in `games_summary` (for example, `trajectory_2`).
 
 ## Qualtrics
 
