@@ -228,12 +228,18 @@ var DiceGame = class DiceGame {
         Object.keys(this.GAME_DATA).forEach((gameId) => {
             const game = this.GAME_DATA[gameId];
             summary[gameId] = {
+                gameId: game.gameId,
                 serial_num: game.serial_num,
                 source: game.isPredefined,
                 diceResults: game.diceResults,
                 probabilities: game.probabilities,
+                ...Object.fromEntries(Array.from({ length: this.NUM_OF_DICE }, (_, index) => {
+                    const field = `dice${index + 1}-rt`;
+                    return [field, game[field]];
+                })),
                 sum: game.sum,
                 result: game.result,
+                totalWins: game.totalWins,
                 duration: game.duration,
                 satisfaction: game.surveyResult,
                 satisfactionRt: game.surveyRt,
@@ -256,6 +262,9 @@ var DiceGame = class DiceGame {
     }
 
     initGameArray(isPractice) {
+        this.TOTAL_WINS = 0;
+        this.CURRENT_SUM = 0;
+        this.GAME_DATA = {};
         this.isPractice = isPractice;
         this.pointsBalance = !isPractice && ALLOWANCE_ENABLED ? STARTING_ALLOWANCE : 0;
         this.goldenPoints = 0;
@@ -977,8 +986,10 @@ var DiceGame = class DiceGame {
 
     completeGame() {
         if (this.GAME_LIST.length === 1) {
-            this.writeToLogs("totalWins", this.TOTAL_WINS);
-            this.writeToLogs("games_summary", this.createGamesSummary());
+            // Derive the final count from actual completed outcomes, not a stale counter.
+            this.TOTAL_WINS = Object.values(this.GAME_DATA).filter(game => game.result === "win").length;
+            this.writeToLogs(this.isPractice ? "practice_totalWins" : "totalWins", this.TOTAL_WINS);
+            this.writeToLogs(this.isPractice ? "practice_games_summary" : "games_summary", this.createGamesSummary());
             if (!this.isPractice && (ALLOWANCE_ENABLED || GOLDEN_QUESTIONS_ENABLED)) {
                 this.writeToLogs("final_points", this.pointsBalance);
                 if (GOLDEN_QUESTIONS_ENABLED) this.writeToLogs("golden_points", this.goldenPoints);
