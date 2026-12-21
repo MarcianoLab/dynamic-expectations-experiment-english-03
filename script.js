@@ -985,6 +985,10 @@ var DiceGame = class DiceGame {
     }
 
     completeGame() {
+        // Save each completed game independently, including its raw timing fields.
+        const game = this.GAME_DATA[this.CURRENT_GAME.id];
+        this.writeToLogs(`${game.gameId}_json`, JSON.stringify(game));
+
         if (this.GAME_LIST.length === 1) {
             // Derive the final count from actual completed outcomes, not a stale counter.
             this.TOTAL_WINS = Object.values(this.GAME_DATA).filter(game => game.result === "win").length;
