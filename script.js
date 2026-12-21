@@ -251,7 +251,7 @@ var DiceGame = class DiceGame {
             };
         });
 
-        return JSON.stringify(summary, null, 2);
+        return JSON.stringify(summary);
     }
 
     writeGameField(game, field, value) {
@@ -992,9 +992,28 @@ var DiceGame = class DiceGame {
         this.writeToLogs(`${game.gameId}_json`, JSON.stringify(game));
 
         if (this.GAME_LIST.length === 1) {
-            // Derive the final count from actual completed outcomes, not a stale counter.
-            this.TOTAL_WINS = Object.values(this.GAME_DATA).filter(game => game.result === "win").length;
-            this.writeToLogs(this.isPractice ? "practice_totalWins" : "totalWins", this.TOTAL_WINS);
+            // Independently count completed outcomes using ordinary loops, avoiding
+            // runtime-dependent Object.values behavior in embedded survey pages.
+            let completed = 0;
+            let wins = 0;
+            const gameIds = Object.keys(this.GAME_DATA);
+            for (let index = 0; index < gameIds.length; index++) {
+                const result = this.GAME_DATA[gameIds[index]].result;
+                if (result === "win" || result === "loss") completed++;
+                if (result === "win") wins++;
+            }
+            if (wins !== this.TOTAL_WINS) {
+                console.warn("Dicejack win count discrepancy", this.TOTAL_WINS, wins);
+            }
+            this.TOTAL_WINS = wins;
+            if (this.isPractice) {
+                this.writeToLogs("practice_totalWins", wins);
+            } else {
+                // Use a scoped name as well as the original field for compatibility.
+                this.writeToLogs("main_totalWins", wins);
+                this.writeToLogs("main_games_completed", completed);
+                this.writeToLogs("totalWins", wins);
+            }
             this.writeToLogs(this.isPractice ? "practice_games_summary" : "games_summary", this.createGamesSummary());
             if (!this.isPractice && (ALLOWANCE_ENABLED || GOLDEN_QUESTIONS_ENABLED)) {
                 this.writeToLogs("final_points", this.pointsBalance);
