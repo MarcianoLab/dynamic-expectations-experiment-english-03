@@ -1,7 +1,8 @@
+// Use var for top-level settings: Qualtrics may reload this script in the same page context.
 var PRACTICE_GAME = { diceResults: [6, 1, 3, 4, 1, 6] };
 
 // First five rolls from the Dicejack experiment trajectories document, in ID order.
-const TRAJECTORY_ROLLS = [
+var TRAJECTORY_ROLLS = [
     [6, 3, 3, 3, 2], // 1
     [4, 5, 5, 1, 2], // 2
     [5, 4, 3, 4, 1], // 3
@@ -32,7 +33,7 @@ const TRAJECTORY_ROLLS = [
 ];
 
 // Wins among the 14 sampled main games. Use a whole number from 0 to 14.
-const SAMPLED_TRAJECTORY_WIN_COUNT = 9;
+var SAMPLED_TRAJECTORY_WIN_COUNT = 9;
 
 var HEBREW = false;
 var ENABLE_GAME_SOUNDS = false;
@@ -48,17 +49,17 @@ var extended_satisfaction_scale_enabled = window.extended_satisfaction_scale_ena
 var final_chance_animation_duration_ms = window.final_chance_animation_duration_ms || 1500;
 
 // Set any of these flags to true to enable the corresponding feature.
-const SIGNED_SATISFACTION_SCALE_ENABLED = true;
-const ALLOWANCE_ENABLED = true;
-const STARTING_ALLOWANCE = 10;
-const WIN_POINTS = 2;
-const LOSS_POINTS = 1; // Deducted after a loss.
-const GOLDEN_QUESTIONS_ENABLED = false;
-const GOLDEN_CORRECT_POINTS = 5;
-const GOLDEN_INCORRECT_POINTS = 0; // Deducted after an incorrect answer.
+var SIGNED_SATISFACTION_SCALE_ENABLED = true;
+var ALLOWANCE_ENABLED = true;
+var STARTING_ALLOWANCE = 10;
+var WIN_POINTS = 2;
+var LOSS_POINTS = 1; // Deducted after a loss.
+var GOLDEN_QUESTIONS_ENABLED = false;
+var GOLDEN_CORRECT_POINTS = 5;
+var GOLDEN_INCORRECT_POINTS = 0; // Deducted after an incorrect answer.
 
 // Score the five displayed percentages before the final outcome.
-const GOLDEN_YES_NO = { en: ["Yes", "No"], he: ["כן", "לא"] };
+var GOLDEN_YES_NO = { en: ["Yes", "No"], he: ["כן", "לא"] };
 
 function goldenDirectionAnswer(chances) {
     const directions = chances.slice(1)
@@ -71,7 +72,7 @@ function goldenDirectionAnswer(chances) {
     return directions[0] === 1 ? 1 : 2;
 }
 
-const GOLDEN_QUESTIONS = [
+var GOLDEN_QUESTIONS = [
     {
         id: "chance_direction",
         en: "How did your chance of winning change during the recent round?",
@@ -105,7 +106,7 @@ const GOLDEN_QUESTIONS = [
     },
 ];
 
-const PRACTICE_GOLDEN_QUESTION = {
+var PRACTICE_GOLDEN_QUESTION = {
     id: "chance_ever_below_55",
     en: "Did your chance of winning ever go below 55%?",
     he: "האם הסיכוי שלך לזכות היה בשלב כלשהו מתחת ל־55%?",
