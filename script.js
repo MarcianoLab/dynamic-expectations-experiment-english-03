@@ -227,16 +227,18 @@ var DiceGame = class DiceGame {
 
         Object.keys(this.GAME_DATA).forEach((gameId) => {
             const game = this.GAME_DATA[gameId];
+            const rollTimings = {};
+            for (let index = 1; index <= this.NUM_OF_DICE; index++) {
+                const field = `dice${index}-rt`;
+                rollTimings[field] = game[field];
+            }
             summary[gameId] = {
                 gameId: game.gameId,
                 serial_num: game.serial_num,
                 source: game.isPredefined,
                 diceResults: game.diceResults,
                 probabilities: game.probabilities,
-                ...Object.fromEntries(Array.from({ length: this.NUM_OF_DICE }, (_, index) => {
-                    const field = `dice${index + 1}-rt`;
-                    return [field, game[field]];
-                })),
+                ...rollTimings,
                 sum: game.sum,
                 result: game.result,
                 totalWins: game.totalWins,
