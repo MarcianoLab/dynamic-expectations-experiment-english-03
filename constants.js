@@ -1,5 +1,5 @@
 // Use var for top-level settings: Qualtrics may reload this script in the same page context.
-var PRACTICE_GAME = { diceResults: [6, 1, 3, 4, 1, 6] };
+var PRACTICE_GAME = { diceResults: [6, 1, 3, 4, 3, 6] };
 
 // First five rolls from the Dicejack experiment trajectories document, in ID order.
 var TRAJECTORY_ROLLS = [
