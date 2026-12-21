@@ -38,14 +38,15 @@ var SAMPLED_TRAJECTORY_WIN_COUNT = 9;
 var HEBREW = false;
 var ENABLE_GAME_SOUNDS = false;
 
-var chances_text_glow_enabled = window.chances_text_glow_enabled || false;
+// Legacy group manipulations are disabled in version 03; ignore Qualtrics window overrides.
+var chances_text_glow_enabled = false;
 var chances_text_glow_duration_ms = 500;
 
-var chance_loading_animation_enabled = window.chance_loading_animation_enabled || false;
+var chance_loading_animation_enabled = false;
 var chance_loading_animation_duration_ms = 2000;
 
-var chance_scale_enabled = window.chance_scale_enabled || false;
-var extended_satisfaction_scale_enabled = window.extended_satisfaction_scale_enabled || false;
+var chance_scale_enabled = false;
+var extended_satisfaction_scale_enabled = false;
 var final_chance_animation_duration_ms = window.final_chance_animation_duration_ms || 1500;
 
 // Set any of these flags to true to enable the corresponding feature.
