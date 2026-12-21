@@ -178,12 +178,13 @@ var DiceGame = class DiceGame {
     createTrajectoryGame(trajectoryId, isWin) {
         const firstFiveRolls = TRAJECTORY_ROLLS[trajectoryId - 1];
         const subtotal = firstFiveRolls.reduce((sum, roll) => sum + roll, 0);
-        // For wins, sample uniformly from the die faces that reach at least 21.
-        // Losses retain the fixed final total of 20.
-        const minWinningRoll = Math.max(1, 21 - subtotal);
-        const finalRoll = isWin
-            ? minWinningRoll + Math.floor(Math.random() * (7 - minWinningRoll))
-            : 20 - subtotal;
+        // Sample uniformly from the die faces compatible with the planned outcome.
+        const minRoll = isWin ? Math.max(1, 21 - subtotal) : 1;
+        const maxRoll = isWin ? 6 : Math.min(6, 20 - subtotal);
+        if (minRoll > maxRoll) {
+            throw new Error(`Trajectory ${trajectoryId} cannot produce the planned outcome.`);
+        }
+        const finalRoll = minRoll + Math.floor(Math.random() * (maxRoll - minRoll + 1));
         return {
             diceResults: [...firstFiveRolls, finalRoll],
             isPredefined: `trajectory_${trajectoryId}`,
