@@ -663,8 +663,8 @@ h2 {
 
 /* Compact live board kept on screen during satisfaction reporting. */
 .app.compact-game {
-    --compact-die-zoom: .72;
-    --compact-bar-height: clamp(110px, 24vh, 220px);
+    --compact-die-zoom: 1;
+    --compact-bar-height: clamp(110px, 35vh, 352px);
     min-height: 100vh;
     min-height: 100svh;
     padding: 12px clamp(10px, 2vw, 24px);
@@ -673,7 +673,7 @@ h2 {
 }
 .compact-game #wide-containerdices {
     width: 100%;
-    max-width: 1050px;
+    max-width: 1500px;
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: clamp(4px, 1vw, 12px);
@@ -687,7 +687,7 @@ h2 {
 }
 .compact-game .normal-container {
     width: 100%;
-    max-width: 126px;
+    max-width: 180px;
     padding: 10px 0;
     margin-bottom: 5px;
     border-radius: 12px;
@@ -739,7 +739,7 @@ h2 {
 .compact-game #result-text {
     width: 100%;
     margin: 0;
-    font-size: clamp(12px, 2vw, 21px);
+    font-size: clamp(12px, 2.2vw, 28px);
     line-height: 1.2;
     overflow-wrap: normal;
 }
@@ -772,7 +772,7 @@ h2 {
 .rating-with-game #continueBtn { margin: 8px 0 16px; padding: 9px 26px; font-size: 15px; }
 .rating-with-game .reminder { font-size: 11px; bottom: -1px; }
 @media (max-height: 550px) {
-    .app.compact-game { --compact-bar-height: clamp(82px, 20vh, 120px); padding-block: 6px; }
+    .app.compact-game { padding-block: 6px; }
     .app.compact-game.slider-page.rating-with-game { gap: 9px; }
     .compact-game .normal-container { padding-block: 6px; }
     .rating-with-game #slider-title { font-size: 20px; margin-bottom: 13px; }

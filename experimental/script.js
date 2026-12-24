@@ -392,10 +392,22 @@ var DiceGame = class DiceGame {
 
     updateCompactDiceScale() {
         if (!this.app.classList.contains("compact-game")) return;
-        const availableWidth = Math.min(1050, this.app.clientWidth || window.innerWidth);
-        const scale = Math.max(0.25, Math.min(0.76,
-            (availableWidth / 7 - 20) / 100, window.innerHeight / 770));
+        // Aim for the original 100px die and 35%-of-viewport chance bars.
+        // Leave space for the rating panel on smaller laptop screens so the
+        // completed board can slide upward without changing size.
+        const viewportHeight = window.innerHeight;
+        const styles = window.getComputedStyle(this.app);
+        const innerWidth = (this.app.clientWidth || window.innerWidth)
+            - (parseFloat(styles.paddingLeft) || 0) - (parseFloat(styles.paddingRight) || 0);
+        const availableWidth = Math.min(1500, innerWidth);
+        const scale = Math.max(0.25, Math.min(1,
+            (availableWidth / 7 - 20) / 100, viewportHeight / 700));
+        const ratingSpace = viewportHeight <= 550 ? 270 : 315;
+        const originalBarHeight = Math.min(352, viewportHeight * 0.35 + 52);
+        const availableBarHeight = viewportHeight - 100 * scale - ratingSpace;
+        const barHeight = Math.max(82, Math.min(originalBarHeight, availableBarHeight));
         this.app.style.setProperty("--compact-die-zoom", String(scale));
+        this.app.style.setProperty("--compact-bar-height", barHeight + "px");
     }
 
     showSliderScreen(gameId) {

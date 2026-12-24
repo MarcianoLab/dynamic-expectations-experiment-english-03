@@ -28,10 +28,10 @@ The app sends data through its existing `postMessage([field, value], "*")` inter
 
 This isolated copy leaves version 03 at the repository root unchanged.
 
-- `ROLL_COOLDOWN_MS = 400`: minimum extra wait after each intermediate chance is displayed, in addition to the existing die animation.
+- `ROLL_COOLDOWN_MS = 300`: minimum extra wait after each intermediate chance is displayed, in addition to the existing die animation.
 - `SATISFACTION_SLIDER_DELAY_MS = 400`: the question appears before the slider and Continue button. The satisfaction RT remains measured from the question screen (including the delay).
 - `FIRST_SIX_WIN_COUNT = 3`: exactly three of the first six games are wins; six further wins occur among the remaining fourteen games with the current total of nine. Set to `null` to restore the old unrestricted allocation. Trajectories 2 and 5 remain nonadjacent losses in the first six games.
-- `SHOW_SATISFACTION_RECAP = true`: the game uses a compact layout. When the round ends, the existing completed board moves upward as the satisfaction question and slider appear underneath, retaining the actual dice, chance bars, displayed percentages, scores and outcome. Set to `false` to restore the original full-size game and separate rating screen. This is a change in information availability during rating and may affect the memory processes being measured.
+- `SHOW_SATISFACTION_RECAP = true`: the game aims for the original die size (100px) and bar range (35% of viewport height), scaled down only when needed to leave space for the rating panel. When the round ends, the existing completed board moves upward as the satisfaction question and slider appear underneath, retaining the actual dice, chance bars, displayed percentages, scores and outcome. Set to `false` to restore the original full-size game and separate rating screen. This is a change in information availability during rating and may affect the memory processes being measured.
 - Outcome text is green for wins and red for losses.
 
 No change to the existing Qualtrics field names or payout logic.
