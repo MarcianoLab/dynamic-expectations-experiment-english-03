@@ -399,10 +399,10 @@ var DiceGame = class DiceGame {
         const styles = window.getComputedStyle(this.app);
         const innerWidth = (this.app.clientWidth || window.innerWidth)
             - (parseFloat(styles.paddingLeft) || 0) - (parseFloat(styles.paddingRight) || 0);
-        const availableWidth = Math.min(1500, innerWidth);
+        const availableWidth = innerWidth;
         const scale = Math.max(0.25, Math.min(1,
-            (availableWidth / 7 - 20) / 100, viewportHeight / 700));
-        const ratingSpace = viewportHeight <= 550 ? 270 : 315;
+            (Math.min(180, availableWidth * 0.12) - 8) / 100, viewportHeight / 700));
+        const ratingSpace = viewportHeight <= 550 ? 290 : 350;
         const originalBarHeight = Math.min(352, viewportHeight * 0.35 + 52);
         const availableBarHeight = viewportHeight - 100 * scale - ratingSpace;
         const barHeight = Math.max(82, Math.min(originalBarHeight, availableBarHeight));

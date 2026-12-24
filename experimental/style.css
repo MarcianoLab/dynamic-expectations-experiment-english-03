@@ -667,50 +667,39 @@ h2 {
     --compact-bar-height: clamp(110px, 35vh, 352px);
     min-height: 100vh;
     min-height: 100svh;
-    padding: 12px clamp(10px, 2vw, 24px);
+    padding: 12px 0;
     align-items: center;
     justify-content: flex-end;
 }
 .compact-game #wide-containerdices {
     width: 100%;
-    max-width: 1500px;
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: clamp(4px, 1vw, 12px);
-    align-items: end;
+    /* Match version 03: seven 10%-width columns with space-evenly spacing. */
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-end;
 }
 .compact-game #wide-containerdices > .long-container {
-    width: 100%;
+    width: 10%;
     height: auto;
     min-width: 0;
-    margin: 0 !important;
 }
-.compact-game .normal-container {
-    width: 100%;
-    max-width: 180px;
-    padding: 10px 0;
-    margin-bottom: 5px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px #0002;
-}
+/* White containers inherit the original 12vw width, padding, corner
+   radius, margin and shadow rather than using alternate styling. */
 .compact-game .dice {
     width: 100px;
     height: 100px;
     zoom: var(--compact-die-zoom);
 }
 .compact-game .dice.circle {
-    font-size: 19px;
+    width: clamp(70px, 10vw, 110px);
+    height: clamp(70px, 10vw, 110px);
     text-align: center;
-    border: 3px solid #131210;
 }
-.compact-game .face, .compact-game .face::before { border-radius: 16px; }
-.compact-game .face::after { width: 18px; height: 18px; }
-.compact-game .front::after { width: 30px; height: 30px; }
 .compact-game .progress-wrapper, .compact-game .compact-result-slot {
     height: var(--compact-bar-height);
     flex: none;
 }
-.compact-game .progress { width: 68%; border-radius: 7px 7px 0 0; }
+/* Blue bars inherit the original 70% width, radius and blue color. */
 .compact-game .text-container {
     top: auto;
     bottom: 100%;
@@ -727,8 +716,11 @@ h2 {
     margin-bottom: 3px !important;
     line-height: 1.05;
 }
-.compact-game .progress-text { font-size: clamp(11px, 1.4vw, 16px); }
-.compact-game .current-score, .compact-game .bold-score { font-size: clamp(11px, 1.4vw, 16px); margin-bottom: 5px; }
+/* Keep the original score and probability typography at normal sizes. */
+@media (max-width: 750px) {
+    .compact-game .current-score, .compact-game .bold-score { font-size: clamp(10px, 1.7vw, 16px); }
+    .compact-game #long-containerpre-start { margin-inline: 0 !important; }
+}
 .compact-game .compact-result-slot {
     display: flex;
     align-items: flex-end;
@@ -780,7 +772,7 @@ h2 {
     .rating-with-game #continueBtn { margin-top: 3px; margin-bottom: 13px; padding-block: 6px; }
 }
 @media (max-width: 650px) {
-    .compact-game .normal-container { padding-block: 6px; border-radius: 8px; }
+    .compact-game .normal-container { padding-block: 6px; }
     .compact-game .chance-text { font-size: 10px !important; white-space: normal; width: 100%; }
     .compact-game .text-container { max-width: 76px; }
     .rating-with-game .slider-container { width: 70%; }
