@@ -46,6 +46,7 @@ var DiceGame = class DiceGame {
         this.hideQualtricsElements();
 
         window.addEventListener("resize", () => {
+            this.updateCompactDiceScale();
             document.querySelectorAll(".progress-wrapper").forEach((wrapper) => {
                 const prob = wrapper.dataset.probability;
                 const prog = wrapper.querySelector(".progress");
@@ -314,7 +315,9 @@ var DiceGame = class DiceGame {
     showDiceScreen() {
         this.displayedChances = [];
         this.app.innerHTML = "";
-        this.app.classList.remove("slider-page");
+        this.app.classList.remove("slider-page", "rating-with-game");
+        this.app.classList.toggle("compact-game", SHOW_SATISFACTION_RECAP && !this.CHANCE_SCALE_ENABLED);
+        this.updateCompactDiceScale();
         document.body.classList.add("body-style");
         document.body.style.backgroundColor = "#dddddd";
         document.body.style.height = "100vh";
@@ -387,12 +390,40 @@ var DiceGame = class DiceGame {
         this.app.append(wideContainerBtn);
     }
 
-    showSliderScreen(gameId) {
-        this.app.innerHTML = "";
-        this.app.classList.add("slider-page");
+    updateCompactDiceScale() {
+        if (!this.app.classList.contains("compact-game")) return;
+        const availableWidth = Math.min(1050, this.app.clientWidth || window.innerWidth);
+        const scale = Math.max(0.25, Math.min(0.76,
+            (availableWidth / 7 - 20) / 100, window.innerHeight / 770));
+        this.app.style.setProperty("--compact-die-zoom", String(scale));
+    }
 
-        const slider = this.createCustomSlider(gameId);
-        this.app.append(slider);
+    showSliderScreen(gameId) {
+        const board = this.app.querySelector("#wide-containerdices");
+        if (this.app.classList.contains("compact-game") && board) {
+            // Keep the real, completed board. Only replace the roll controls.
+            const previousTop = board.getBoundingClientRect().top;
+            this.app.querySelector("#wide-containerbtn")?.remove();
+            this.app.classList.add("slider-page", "rating-with-game");
+            board.querySelectorAll(".normal-container.disable").forEach(el => el.classList.remove("disable"));
+            // Restore the exact percentages previously displayed; no new probability is calculated.
+            board.querySelectorAll(".progress-text").forEach(el => el.style.display = "");
+            board.querySelectorAll(".chance-text").forEach(el => el.style.display = "none");
+            const slider = this.createCustomSlider(gameId);
+            this.app.append(slider);
+            const delta = previousTop - board.getBoundingClientRect().top;
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && board.animate) {
+                board.animate([{ transform: `translateY(${delta}px)` }, { transform: "translateY(0)" }],
+                    { duration: 240, easing: "ease-out" });
+                slider.animate([{ transform: `translateY(${Math.max(18, delta)}px)`, opacity: 1 }, { transform: "translateY(0)", opacity: 1 }],
+                    { duration: 240, easing: "ease-out" });
+            }
+        } else {
+            this.app.innerHTML = "";
+            this.app.classList.remove("compact-game", "rating-with-game");
+            this.app.classList.add("slider-page");
+            this.app.append(this.createCustomSlider(gameId));
+        }
     }
 
     startNextGame() {
@@ -404,7 +435,7 @@ var DiceGame = class DiceGame {
             this.showDiceScreen();
         } else {
             this.app.innerHTML = "";
-            this.app.classList.remove("slider-page");
+            this.app.classList.remove("slider-page", "compact-game", "rating-with-game");
             const qualtricsElements =
                 document.getElementsByClassName("SkinInner")[0];
             if (qualtricsElements) {
@@ -606,6 +637,12 @@ var DiceGame = class DiceGame {
     updateProgressBarHeight(progressWrapper, progress, probability) {
         if (!progressWrapper || !progress) return;
         progressWrapper.dataset.probability = probability;
+        if (this.app.classList.contains("compact-game")) {
+            // Use one common bar-height scale for every stage of the round.
+            const barRange = Math.max(20, progressWrapper.clientHeight - 52);
+            progress.style.height = ((probability / 100) * barRange) + "px";
+            return;
+        }
         const scaleEl = this.CHANCE_SCALE_ENABLED ? document.querySelector('.chance-scale-wrapper') : null;
         const scaleBottom = scaleEl ? scaleEl.getBoundingClientRect().bottom : 0;
         const barBottom = progressWrapper.getBoundingClientRect().bottom || (window.innerHeight * 0.7);
@@ -913,6 +950,10 @@ var DiceGame = class DiceGame {
                 resultElement.style.width = 'max-content';
                 scaleWrapper.prepend(resultElement);
             }
+        } else if (this.app.classList.contains("compact-game")) {
+            const resultSlot = this.createGeneralElement("div", ["compact-result-slot"], "");
+            resultSlot.append(resultElement);
+            longDiceContainer.prepend(resultSlot);
         } else {
             longDiceContainer.prepend(resultElement);
         }
@@ -950,6 +991,7 @@ var DiceGame = class DiceGame {
 
     showGoldenQuestion(game, question) {
         this.app.innerHTML = "";
+        this.app.classList.remove("compact-game", "rating-with-game");
         const panel = this.createGeneralElement("form", ["slider-parent", "golden-question"], "golden-question");
         const title = this.createGeneralElement("h2", [], "golden-title");
         title.textContent = this.TEXT.goldenQuestion;
@@ -1067,52 +1109,6 @@ var DiceGame = class DiceGame {
         return label;
     }
 
-    createSatisfactionRecap(gameId) {
-        const game = this.GAME_DATA[gameId];
-        // Reuse the actual displayed (not rounded log) percentages for rolls 1–5.
-        const chances = [Math.round(this.calculateProbability(0, this.NUM_OF_DICE) * 100),
-            ...this.displayedChances];
-        const recap = this.createGeneralElement("section", ["satisfaction-recap"], "");
-        const heading = this.createGeneralElement("p", ["recap-heading"], "");
-        heading.textContent = this.HEBREW ? "הסיכויים לזכות במשחקון האחרון" : "Winning chances in the previous round";
-        recap.append(heading);
-        const grid = this.createGeneralElement("div", ["recap-grid"], "");
-        grid.dir = "ltr";
-        let subtotal = 0;
-        for (let i = 0; i <= this.NUM_OF_DICE; i++) {
-            const col = this.createGeneralElement("div", ["recap-column"], "");
-            if (i > 0) subtotal += game.diceResults[i - 1];
-            const barArea = this.createGeneralElement("div", ["recap-bar-area"], "");
-            if (i < this.NUM_OF_DICE) {
-                const chance = chances[i];
-                const bar = this.createGeneralElement("div", ["recap-bar"], "");
-                bar.style.height = chance + "%";
-                const label = this.createGeneralElement("span", ["recap-percent"], "");
-                label.textContent = chance + "%";
-                // Keep label inside chart bounds even at extremes.
-                label.style.bottom = "clamp(0px, " + chance + "%, calc(100% - 16px))";
-                barArea.append(bar, label);
-            } else {
-                const outcome = this.createGeneralElement("strong", ["recap-outcome", game.result], "");
-                outcome.textContent = game.result === "win" ? this.TEXT.youWon : this.TEXT.youLose;
-                barArea.append(outcome);
-                if (game.pointsDelta !== undefined) barArea.append(this.createPointsChange(game.pointsDelta));
-                barArea.classList.add("recap-final");
-            }
-            const step = this.createGeneralElement("span", ["recap-step"], "");
-            step.textContent = i === 0 ? (this.HEBREW ? "התחלה" : "Start") : (this.HEBREW ? "הטלה " : "Roll ") + i;
-            const die = this.createGeneralElement("span", ["recap-die"], "");
-            die.textContent = i === 0 ? "–" : ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][game.diceResults[i - 1] - 1];
-            if (i > 0) die.setAttribute("aria-label", String(game.diceResults[i - 1]));
-            const total = this.createGeneralElement("span", ["recap-total"], "");
-            total.textContent = subtotal + "/21";
-            col.append(barArea, step, die, total);
-            grid.append(col);
-        }
-        recap.append(grid);
-        return recap;
-    }
-
     createCustomSlider(gameId) {
 
         const parent = this.createGeneralElement(
@@ -1193,12 +1189,7 @@ var DiceGame = class DiceGame {
         );
         reminder.textContent = this.TEXT.sliderReminder;
 
-        parent.append(title);
-        if (SHOW_SATISFACTION_RECAP) {
-            parent.classList.add("with-recap");
-            parent.append(this.createSatisfactionRecap(gameId));
-        }
-        parent.append(sliderContainer, button, reminder);
+        parent.append(title, sliderContainer, button, reminder);
         const startTime = performance.now();
 
         let hasMoved = false;

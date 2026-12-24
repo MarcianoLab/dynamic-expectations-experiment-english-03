@@ -36,10 +36,10 @@ var TRAJECTORY_ROLLS = [
 var SAMPLED_TRAJECTORY_WIN_COUNT = 9;
 
 // Experimental settings (milliseconds). Use 0 for no additional delay.
-var ROLL_COOLDOWN_MS = 450; // After the new winning chance is shown.
-var SATISFACTION_SLIDER_DELAY_MS = 300; // After the question appears.
+var ROLL_COOLDOWN_MS = 400; // After the new winning chance is shown.
+var SATISFACTION_SLIDER_DELAY_MS = 400; // After the question appears.
 var FIRST_SIX_WIN_COUNT = 3; // null disables the early-win constraint.
-var SHOW_SATISFACTION_RECAP = true; // Set false to hide the previous game on the rating screen.
+var SHOW_SATISFACTION_RECAP = true; // Set false to restore the original separate rating screen.
 
 var HEBREW = false;
 var ENABLE_GAME_SOUNDS = false;
