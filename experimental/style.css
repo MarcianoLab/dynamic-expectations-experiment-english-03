@@ -748,7 +748,8 @@ h2 {
 .compact-game #long-containerbtn { width: auto; height: auto; }
 .compact-game #btnroll { margin: 10px 0; }
 .app.compact-game.slider-page.rating-with-game {
-    justify-content: flex-end;
+    justify-content: center;
+    justify-content: safe center;
     gap: clamp(12px, 3vh, 24px);
 }
 .rating-with-game #slider-parent {

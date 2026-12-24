@@ -405,7 +405,7 @@ var DiceGame = class DiceGame {
             const previousTop = board.getBoundingClientRect().top;
             this.app.querySelector("#wide-containerbtn")?.remove();
             this.app.classList.add("slider-page", "rating-with-game");
-            board.querySelectorAll(".normal-container.disable").forEach(el => el.classList.remove("disable"));
+            // Keep completed dice dimmed exactly as they were at the outcome.
             // Restore the exact percentages previously displayed; no new probability is calculated.
             board.querySelectorAll(".progress-text").forEach(el => el.style.display = "");
             board.querySelectorAll(".chance-text").forEach(el => el.style.display = "none");
