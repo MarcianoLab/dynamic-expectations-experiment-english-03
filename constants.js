@@ -35,6 +35,18 @@ var TRAJECTORY_ROLLS = [
 // Wins among the 14 sampled main games. Use a whole number from 0 to 14.
 var SAMPLED_TRAJECTORY_WIN_COUNT = 9;
 
+// Approved Dicejack 03 updates. Set false to restore the previous version's
+// layout, timing, colors and unconstrained early-game schedule in one step.
+// The total win count and all legacy settings below are independent.
+var ENABLE_EXPERIMENTAL_UPDATES = true;
+var ROLL_COOLDOWN_MS = 300; // Extra wait after the new winning chance; 0 = off.
+var SATISFACTION_SLIDER_DELAY_MS = 400; // After the question appears; 0 = off.
+var FIRST_SIX_WIN_COUNT = 3; // null = original unconstrained order.
+var KEEP_GAME_VISIBLE_DURING_SATISFACTION = true; // false = separate rating screen.
+var SATISFACTION_TRANSITION_MS = 240; // 0 = same screen without slide animation.
+var COLORED_OUTCOMES_ENABLED = true; // false = original outcome colors.
+var SQUARE_BAR_BOTTOMS_ENABLED = true; // false = original rounded corners.
+
 var HEBREW = false;
 var ENABLE_GAME_SOUNDS = false;
 

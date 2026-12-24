@@ -659,3 +659,125 @@ h2 {
     color: #131210;
     user-select: none;
 }
+
+
+/* Compact live board kept on screen during satisfaction reporting. */
+.app.compact-game {
+    --compact-die-zoom: 1;
+    --compact-bar-height: clamp(110px, 35vh, 352px);
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 12px 0;
+    align-items: center;
+    justify-content: flex-end;
+}
+.compact-game #wide-containerdices {
+    width: 100%;
+    /* Match version 03: seven 10%-width columns with space-evenly spacing. */
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-end;
+}
+.compact-game #wide-containerdices > .long-container {
+    width: 10%;
+    height: auto;
+    min-width: 0;
+}
+/* White containers inherit the original 12vw width, padding, corner
+   radius, margin and shadow rather than using alternate styling. */
+.compact-game .dice {
+    width: 100px;
+    height: 100px;
+    zoom: var(--compact-die-zoom);
+}
+.compact-game .dice.circle {
+    width: clamp(70px, 10vw, 110px);
+    height: clamp(70px, 10vw, 110px);
+    text-align: center;
+}
+.compact-game .progress-wrapper, .compact-game .compact-result-slot {
+    height: var(--compact-bar-height);
+    flex: none;
+}
+/* Preserve original width, color and rounded top; square the edge touching the die container. */
+.app.square-bar-bottoms .progress {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.compact-game .text-container {
+    top: auto;
+    bottom: 100%;
+    left: 50%;
+    right: auto;
+    width: max-content;
+    max-width: 130px;
+    transform: translateX(-50%);
+    padding-bottom: 4px;
+    text-align: center;
+}
+.compact-game .chance-text {
+    font-size: clamp(10px, 1.3vw, 15px) !important;
+    margin-bottom: 3px !important;
+    line-height: 1.05;
+}
+/* Keep the original score and probability typography at normal sizes. */
+@media (max-width: 750px) {
+    .compact-game .current-score, .compact-game .bold-score { font-size: clamp(10px, 1.7vw, 16px); }
+    .compact-game #long-containerpre-start { margin-inline: 0 !important; }
+}
+.compact-game .compact-result-slot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    padding-bottom: 8px;
+}
+.compact-game #result-text {
+    width: 100%;
+    margin: 0;
+    font-size: clamp(12px, 2.2vw, 28px);
+    line-height: 1.2;
+    overflow-wrap: normal;
+}
+.compact-game #result-text > span { display: block; font-size: .72em; margin-top: 5px; }
+.compact-game #wide-containerbtn { height: 100px; align-items: center; flex: none; }
+.compact-game #long-containerbtn { width: auto; height: auto; }
+.compact-game #btnroll { margin: 10px 0; }
+.app.compact-game.slider-page.rating-with-game {
+    justify-content: center;
+    justify-content: safe center;
+    gap: clamp(12px, 3vh, 24px);
+}
+.rating-with-game #slider-parent {
+    width: 100%;
+    max-width: 740px;
+    padding: 0 12px 4px;
+    flex: none;
+}
+.rating-with-game #slider-title {
+    font-size: clamp(20px, 2.7vw, 30px);
+    margin: 0 0 20px;
+}
+.rating-with-game .slider-container {
+    width: min(75%, 550px);
+    height: 48px;
+    margin-bottom: 29px;
+}
+.rating-with-game .label { top: 27px; margin-top: 13px; font-size: clamp(11px, 1.6vw, 17px); line-height: 1.15; }
+.rating-with-game .satisfaction-value { font-size: 19px; }
+.rating-with-game #continueBtn { margin: 8px 0 16px; padding: 9px 26px; font-size: 15px; }
+.rating-with-game .reminder { font-size: 11px; bottom: -1px; }
+@media (max-height: 550px) {
+    .app.compact-game { padding-block: 6px; }
+    .app.compact-game.slider-page.rating-with-game { gap: 9px; }
+    .compact-game .normal-container { padding-block: 6px; }
+    .rating-with-game #slider-title { font-size: 20px; margin-bottom: 13px; }
+    .rating-with-game .slider-container { margin-bottom: 23px; }
+    .rating-with-game #continueBtn { margin-top: 3px; margin-bottom: 13px; padding-block: 6px; }
+}
+@media (max-width: 650px) {
+    .compact-game .normal-container { padding-block: 6px; }
+    .compact-game .chance-text { font-size: 10px !important; white-space: normal; width: 100%; }
+    .compact-game .text-container { max-width: 76px; }
+    .rating-with-game .slider-container { width: 70%; }
+}

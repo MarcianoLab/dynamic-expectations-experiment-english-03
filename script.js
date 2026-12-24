@@ -1,4 +1,10 @@
 var DiceGame = class DiceGame {
+    get experimentalUpdatesEnabled() {
+        // A stale, pre-update constants.js (e.g. an embedded cached copy) safely
+        // uses the old behavior until the matching new constants.js is loaded.
+        return typeof ENABLE_EXPERIMENTAL_UPDATES !== "undefined" && ENABLE_EXPERIMENTAL_UPDATES;
+    }
+
     constructor() {
         this.NUM_OF_DICE = 6;
         this.CURRENT_SUM = 0;
@@ -46,6 +52,7 @@ var DiceGame = class DiceGame {
         this.hideQualtricsElements();
 
         window.addEventListener("resize", () => {
+            this.updateCompactDiceScale();
             document.querySelectorAll(".progress-wrapper").forEach((wrapper) => {
                 const prob = wrapper.dataset.probability;
                 const prog = wrapper.querySelector(".progress");
@@ -202,10 +209,35 @@ var DiceGame = class DiceGame {
 
         const sampledIds = _.shuffle(TRAJECTORY_ROLLS.map((_, index) => index + 1).slice(6))
             .slice(0, sampledGameCount);
-        const otherGames = _.shuffle([
-            ...[1, 3, 4, 6].map(id => this.createTrajectoryGame(id, false)),
-            ...sampledIds.map((id, index) => this.createTrajectoryGame(id, index < SAMPLED_TRAJECTORY_WIN_COUNT)),
-        ]);
+        let otherGames;
+        const earlyWinConstraint = this.experimentalUpdatesEnabled ? FIRST_SIX_WIN_COUNT : null;
+        if (earlyWinConstraint === null) {
+            // Original Dicejack 03 generation and shuffle, without an early-win constraint.
+            otherGames = _.shuffle([
+                ...[1, 3, 4, 6].map(id => this.createTrajectoryGame(id, false)),
+                ...sampledIds.map((id, index) => this.createTrajectoryGame(id, index < SAMPLED_TRAJECTORY_WIN_COUNT)),
+            ]);
+        } else {
+            const wins = sampledIds.slice(0, SAMPLED_TRAJECTORY_WIN_COUNT)
+                .map(id => this.createTrajectoryGame(id, true));
+            const losses = [
+                ...[1, 3, 4, 6].map(id => this.createTrajectoryGame(id, false)),
+                ...sampledIds.slice(SAMPLED_TRAJECTORY_WIN_COUNT).map(id => this.createTrajectoryGame(id, false)),
+            ];
+            // Two of the first six positions are reserved for loss trajectories 2 and 5.
+            const earlyWins = earlyWinConstraint;
+            const earlyLosses = 4 - earlyWins;
+            if (!Number.isInteger(earlyWins) || earlyWins < 0 || earlyWins > 4 ||
+                earlyWins > wins.length || earlyLosses > losses.length) {
+                throw new Error("FIRST_SIX_WIN_COUNT is incompatible with this schedule.");
+            }
+            const shuffledWins = _.shuffle(wins);
+            const shuffledLosses = _.shuffle(losses);
+            otherGames = [
+                ..._.shuffle([...shuffledWins.slice(0, earlyWins), ...shuffledLosses.slice(0, earlyLosses)]),
+                ..._.shuffle([...shuffledWins.slice(earlyWins), ...shuffledLosses.slice(earlyLosses)]),
+            ];
+        }
 
         // Choose uniformly among the nonadjacent pairs of positions in games 1–6.
         const earlyPositionPairs = [];
@@ -294,7 +326,11 @@ var DiceGame = class DiceGame {
     showDiceScreen() {
         this.displayedChances = [];
         this.app.innerHTML = "";
-        this.app.classList.remove("slider-page");
+        this.app.classList.remove("slider-page", "rating-with-game");
+        this.app.classList.toggle("compact-game", this.experimentalUpdatesEnabled &&
+            KEEP_GAME_VISIBLE_DURING_SATISFACTION && !this.CHANCE_SCALE_ENABLED);
+        this.app.classList.toggle("square-bar-bottoms", this.experimentalUpdatesEnabled && SQUARE_BAR_BOTTOMS_ENABLED);
+        this.updateCompactDiceScale();
         document.body.classList.add("body-style");
         document.body.style.backgroundColor = "#dddddd";
         document.body.style.height = "100vh";
@@ -323,6 +359,7 @@ var DiceGame = class DiceGame {
         this.startTime = performance.now();
         const rollBtn = this.createButton("roll", ["roll"], this.TEXT.rollDice);
         rollBtn.addEventListener("click", () => {
+            if (rollBtn.disabled || !dices.length || this.CURRENT_GAME.id !== gameId) return;
             this.endTime = performance.now();
             const rt = this.endTime - this.startTime;
             return this.randomDice(
@@ -366,12 +403,53 @@ var DiceGame = class DiceGame {
         this.app.append(wideContainerBtn);
     }
 
-    showSliderScreen(gameId) {
-        this.app.innerHTML = "";
-        this.app.classList.add("slider-page");
+    updateCompactDiceScale() {
+        if (!this.app.classList.contains("compact-game")) return;
+        // Aim for the original 100px die and 35%-of-viewport chance bars.
+        // Leave space for the rating panel on smaller laptop screens so the
+        // completed board can slide upward without changing size.
+        const viewportHeight = window.innerHeight;
+        const styles = window.getComputedStyle(this.app);
+        const innerWidth = (this.app.clientWidth || window.innerWidth)
+            - (parseFloat(styles.paddingLeft) || 0) - (parseFloat(styles.paddingRight) || 0);
+        const availableWidth = innerWidth;
+        const scale = Math.max(0.25, Math.min(1,
+            (Math.min(180, availableWidth * 0.12) - 8) / 100, viewportHeight / 700));
+        const ratingSpace = viewportHeight <= 550 ? 290 : 350;
+        const originalBarHeight = Math.min(352, viewportHeight * 0.35 + 52);
+        const availableBarHeight = viewportHeight - 100 * scale - ratingSpace;
+        const barHeight = Math.max(82, Math.min(originalBarHeight, availableBarHeight));
+        this.app.style.setProperty("--compact-die-zoom", String(scale));
+        this.app.style.setProperty("--compact-bar-height", barHeight + "px");
+    }
 
-        const slider = this.createCustomSlider(gameId);
-        this.app.append(slider);
+    showSliderScreen(gameId) {
+        const board = this.app.querySelector("#wide-containerdices");
+        if (this.app.classList.contains("compact-game") && board) {
+            // Keep the real, completed board. Only replace the roll controls.
+            const previousTop = board.getBoundingClientRect().top;
+            this.app.querySelector("#wide-containerbtn")?.remove();
+            this.app.classList.add("slider-page", "rating-with-game");
+            // Keep completed dice dimmed exactly as they were at the outcome.
+            // Restore the exact percentages previously displayed; no new probability is calculated.
+            board.querySelectorAll(".progress-text").forEach(el => el.style.display = "");
+            board.querySelectorAll(".chance-text").forEach(el => el.style.display = "none");
+            const slider = this.createCustomSlider(gameId);
+            this.app.append(slider);
+            const delta = previousTop - board.getBoundingClientRect().top;
+            if (SATISFACTION_TRANSITION_MS > 0 &&
+                !window.matchMedia("(prefers-reduced-motion: reduce)").matches && board.animate) {
+                board.animate([{ transform: `translateY(${delta}px)` }, { transform: "translateY(0)" }],
+                    { duration: SATISFACTION_TRANSITION_MS, easing: "ease-out" });
+                slider.animate([{ transform: `translateY(${Math.max(18, delta)}px)`, opacity: 1 }, { transform: "translateY(0)", opacity: 1 }],
+                    { duration: SATISFACTION_TRANSITION_MS, easing: "ease-out" });
+            }
+        } else {
+            this.app.innerHTML = "";
+            this.app.classList.remove("compact-game", "rating-with-game");
+            this.app.classList.add("slider-page");
+            this.app.append(this.createCustomSlider(gameId));
+        }
     }
 
     startNextGame() {
@@ -383,7 +461,7 @@ var DiceGame = class DiceGame {
             this.showDiceScreen();
         } else {
             this.app.innerHTML = "";
-            this.app.classList.remove("slider-page");
+            this.app.classList.remove("slider-page", "compact-game", "rating-with-game");
             const qualtricsElements =
                 document.getElementsByClassName("SkinInner")[0];
             if (qualtricsElements) {
@@ -585,6 +663,12 @@ var DiceGame = class DiceGame {
     updateProgressBarHeight(progressWrapper, progress, probability) {
         if (!progressWrapper || !progress) return;
         progressWrapper.dataset.probability = probability;
+        if (this.app.classList.contains("compact-game")) {
+            // Use one common bar-height scale for every stage of the round.
+            const barRange = Math.max(20, progressWrapper.clientHeight - 52);
+            progress.style.height = ((probability / 100) * barRange) + "px";
+            return;
+        }
         const scaleEl = this.CHANCE_SCALE_ENABLED ? document.querySelector('.chance-scale-wrapper') : null;
         const scaleBottom = scaleEl ? scaleEl.getBoundingClientRect().bottom : 0;
         const barBottom = progressWrapper.getBoundingClientRect().bottom || (window.innerHeight * 0.7);
@@ -727,7 +811,8 @@ var DiceGame = class DiceGame {
     }
 
     randomDice(dice, rollBtn, gameId, rt) {
-        if (!dice) return;
+        if (!dice || rollBtn.disabled || this.CURRENT_GAME.id !== gameId) return;
+        rollBtn.disabled = true; // Lock immediately, including synthetic repeated clicks.
         if (!this.IS_STARTED) {
             const preStartNormalContainer = document.querySelector(
                 "#normal-containerpre-start"
@@ -740,7 +825,6 @@ var DiceGame = class DiceGame {
         const longDiceContainer = document.querySelector(
             "#long-container" + diceId
         );
-        rollBtn.disabled = true;
         this.rollDice(random, dice);
         setTimeout(() => {
             this.changeCurrentScore(diceId);
@@ -780,7 +864,13 @@ var DiceGame = class DiceGame {
 
                 const finishRollStep = () => {
                     this.setContainerDisable(diceId);
-                    rollBtn.disabled = false;
+                    const unlock = () => {
+                        if (rollBtn.isConnected && this.CURRENT_GAME.id === gameId) {
+                            rollBtn.disabled = false;
+                        }
+                    };
+                    if (this.experimentalUpdatesEnabled && ROLL_COOLDOWN_MS > 0) setTimeout(unlock, ROLL_COOLDOWN_MS);
+                    else unlock();
                 };
 
                 const showChanceResult = () => {
@@ -852,10 +942,12 @@ var DiceGame = class DiceGame {
         if (isWin) {
             this.TOTAL_WINS += 1;
             resultText = this.TEXT.youWon;
-            resultTextColor = this.CHANCE_SCALE_ENABLED ? "green" : "#012060";
+            resultTextColor = this.experimentalUpdatesEnabled && COLORED_OUTCOMES_ENABLED
+                ? "#16733b" : this.CHANCE_SCALE_ENABLED ? "green" : "#012060";
         } else {
             resultText = this.TEXT.youLose;
-            resultTextColor = this.CHANCE_SCALE_ENABLED ? "red" : "#012060";
+            resultTextColor = this.experimentalUpdatesEnabled && COLORED_OUTCOMES_ENABLED
+                ? "#b91c1c" : this.CHANCE_SCALE_ENABLED ? "red" : "#012060";
         }
 
         const diceId = dice.id.slice(-1);
@@ -886,6 +978,10 @@ var DiceGame = class DiceGame {
                 resultElement.style.width = 'max-content';
                 scaleWrapper.prepend(resultElement);
             }
+        } else if (this.app.classList.contains("compact-game")) {
+            const resultSlot = this.createGeneralElement("div", ["compact-result-slot"], "");
+            resultSlot.append(resultElement);
+            longDiceContainer.prepend(resultSlot);
         } else {
             longDiceContainer.prepend(resultElement);
         }
@@ -923,6 +1019,7 @@ var DiceGame = class DiceGame {
 
     showGoldenQuestion(game, question) {
         this.app.innerHTML = "";
+        this.app.classList.remove("compact-game", "rating-with-game");
         const panel = this.createGeneralElement("form", ["slider-parent", "golden-question"], "golden-question");
         const title = this.createGeneralElement("h2", [], "golden-title");
         title.textContent = this.TEXT.goldenQuestion;
@@ -1120,20 +1217,39 @@ var DiceGame = class DiceGame {
         );
         reminder.textContent = this.TEXT.sliderReminder;
 
-        const elements = [title, sliderContainer, button, reminder];
-        elements.forEach((element) => {
-            parent.appendChild(element);
-        });
+        parent.append(title, sliderContainer, button, reminder);
         const startTime = performance.now();
 
         let hasMoved = false;
-        let reminderTimeout = setTimeout(() => {
-            if (!hasMoved) {
-                reminder.style.display = "block";
-            }
-        }, 4000);
+        let sliderReady = false;
+        let reminderTimeout;
+        const revealSlider = () => {
+            if (!parent.isConnected) return;
+            sliderReady = true;
+            sliderContainer.style.visibility = "";
+            sliderContainer.inert = false;
+            button.style.visibility = "";
+            reminderTimeout = setTimeout(() => {
+                if (!hasMoved && parent.isConnected) reminder.style.display = "block";
+            }, 4000);
+        };
+        const sliderDelay = this.experimentalUpdatesEnabled ? SATISFACTION_SLIDER_DELAY_MS : 0;
+        if (sliderDelay > 0) {
+            sliderContainer.style.visibility = "hidden";
+            sliderContainer.inert = true;
+            button.style.visibility = "hidden";
+            // Wait for the question to be mounted before starting the visible delay.
+            requestAnimationFrame(() => setTimeout(revealSlider, sliderDelay));
+        } else {
+            // Original behavior: the slider appears immediately with the question.
+            sliderReady = true;
+            reminderTimeout = setTimeout(() => {
+                if (!hasMoved && parent.isConnected) reminder.style.display = "block";
+            }, 4000);
+        }
 
         sliderContainer.addEventListener("mousedown", (e) => {
+            if (!sliderReady) return;
             e.preventDefault();
             thumb.style.transition = "none";
             if (!hasMoved) {
