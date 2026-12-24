@@ -699,7 +699,11 @@ h2 {
     height: var(--compact-bar-height);
     flex: none;
 }
-/* Blue bars inherit the original 70% width, radius and blue color. */
+/* Preserve original width, color and rounded top; square the edge touching the die container. */
+.compact-game .progress {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
 .compact-game .text-container {
     top: auto;
     bottom: 100%;
